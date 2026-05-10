@@ -42,5 +42,10 @@ int wmain()
     worker.join();
 
     std::cout << "events observed: " << counter.total.load() << '\n';
+    for (const auto& event : counter.recent()) {
+        std::cout << "event id=" << event.id
+                  << " pid=" << event.process_id
+                  << " tid=" << event.thread_id << '\n';
+    }
     return counter.total.load() ? 0 : 1;
 }

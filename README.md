@@ -1,6 +1,6 @@
 # etw-mini
 
-`etw-mini` is a compact C++20 wrapper for a real-time ETW session, a tiny provider, and an event-record consumer.
+`etw-mini` is a compact C++20 wrapper for a real-time ETW session, a tiny provider, and an event-record consumer. The consumer keeps a small ring of recent event descriptors so examples can show actual event ids, process ids, and thread ids.
 
 [![ci](https://github.com/crime-trix/etw-mini/actions/workflows/ci.yml/badge.svg)](https://github.com/crime-trix/etw-mini/actions/workflows/ci.yml)
 

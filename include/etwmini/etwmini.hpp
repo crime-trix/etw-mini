@@ -15,6 +15,7 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -65,8 +66,47 @@ private:
 
 inline constexpr GUID demo_provider = {0x7d6f21a2, 0xa872, 0x4f3c, {0x93, 0x85, 0xb1, 0x40, 0x36, 0x70, 0xfa, 0x15}};
 
+struct event_summary {
+    GUID provider{};
+    std::uint16_t id = 0;
+    std::uint8_t version = 0;
+    std::uint8_t level = 0;
+    std::uint8_t opcode = 0;
+    std::uint32_t process_id = 0;
+    std::uint32_t thread_id = 0;
+};
+
 struct event_counter {
     std::atomic<std::uint32_t> total = 0;
+
+    void record(const EVENT_RECORD& record)
+    {
+        event_summary summary;
+        summary.provider = record.EventHeader.ProviderId;
+        summary.id = record.EventHeader.EventDescriptor.Id;
+        summary.version = record.EventHeader.EventDescriptor.Version;
+        summary.level = record.EventHeader.EventDescriptor.Level;
+        summary.opcode = record.EventHeader.EventDescriptor.Opcode;
+        summary.process_id = record.EventHeader.ProcessId;
+        summary.thread_id = record.EventHeader.ThreadId;
+
+        std::lock_guard lock(mutex_);
+        if (recent_.size() == max_recent_events) {
+            recent_.erase(recent_.begin());
+        }
+        recent_.push_back(summary);
+    }
+
+    [[nodiscard]] std::vector<event_summary> recent() const
+    {
+        std::lock_guard lock(mutex_);
+        return recent_;
+    }
+
+private:
+    static constexpr std::size_t max_recent_events = 32;
+    mutable std::mutex mutex_;
+    std::vector<event_summary> recent_;
 };
 
 class provider {
@@ -268,6 +308,7 @@ private:
 
         auto* counter = static_cast<event_counter*>(record->UserContext);
         ++counter->total;
+        counter->record(*record);
     }
 
     EVENT_TRACE_LOGFILEW logfile_{};

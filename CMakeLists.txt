@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(etw-mini VERSION 0.1.0 LANGUAGES CXX)
+project(etw-mini VERSION 0.2.0 LANGUAGES CXX)
 
 option(ETWMINI_BUILD_EXAMPLES "Build examples" ${PROJECT_IS_TOP_LEVEL})
 
