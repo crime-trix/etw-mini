@@ -1,0 +1,10 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DETWMINI_BUILD_EXAMPLES=ON
+      - run: cmake --build build --config Release
+      - run: .\build\Release\etwmini-self-trace.exe
